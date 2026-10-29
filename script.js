@@ -270,7 +270,8 @@ document.addEventListener('DOMContentLoaded', () => {
         // Desktop Configuration (3840x2160, 264 frames)
         this.desktopConfig = {
           name: 'desktop',
-          folder: 'public/images/',
+          folder: 'public/desktop-frames-new/',
+          candidateFolders: ['public/desktop-frames-new/', 'desktop-frames-new/'],
           prefix: 'frame-',
           ext: '.jpg',
           digits: 4,
@@ -340,7 +341,8 @@ document.addEventListener('DOMContentLoaded', () => {
         // 3. Start high-precision smooth render loop (60fps / 120fps / 144Hz)
         this.startSmoothRenderLoop();
 
-        // 4. Verify candidate mobile folder in background
+        // 4. Verify candidate desktop and mobile folders in background
+        this.detectDesktopAvailability();
         this.detectMobileAvailability();
       }
 
@@ -350,6 +352,47 @@ document.addEventListener('DOMContentLoaded', () => {
         const scrollTop = window.pageYOffset || document.documentElement.scrollTop || 0;
         this.trackTop = rect.top + scrollTop;
         this.maxScroll = Math.max(1, this.track.offsetHeight - window.innerHeight);
+      }
+
+      detectDesktopAvailability() {
+        const tryFolder = (folder) => {
+          return new Promise((resolve) => {
+            const testImg = new Image();
+            const testUrl = `${folder}${this.desktopConfig.prefix}0001${this.desktopConfig.ext}`;
+            testImg.onload = () => {
+              const changed = this.desktopConfig.folder !== folder;
+              this.desktopConfig.folder = folder;
+              if (!this.checkIsMobile() && changed) {
+                this.initFrameCache();
+                this.loadFrame(0, () => {
+                  this.drawFrame(0);
+                  this.updateScroll();
+                });
+                this.preloadInitialBurst();
+              }
+              resolve(true);
+            };
+            testImg.onerror = () => {
+              resolve(false);
+            };
+            testImg.src = testUrl;
+          });
+        };
+
+        return new Promise(async (resolve) => {
+          if (!this.desktopConfig.candidateFolders) {
+            resolve(false);
+            return;
+          }
+          for (const folder of this.desktopConfig.candidateFolders) {
+            const found = await tryFolder(folder);
+            if (found) {
+              resolve(true);
+              return;
+            }
+          }
+          resolve(false);
+        });
       }
 
       detectMobileAvailability() {
