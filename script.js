@@ -267,31 +267,46 @@ document.addEventListener('DOMContentLoaded', () => {
         this.scrollCue = options.scrollCue;
         this.endScrollOverlay = options.endScrollOverlay;
 
-        // Desktop Configuration (3840x2160, 264 frames)
+        // Desktop Configuration (1916x1080, 271 source frames; skips 52 exact duplicate pulldown frames -> 219 unique)
         this.desktopConfig = {
           name: 'desktop',
-          folder: 'public/desktop-frames-new/',
-          candidateFolders: ['public/desktop-frames-new/', 'desktop-frames-new/'],
+          folder: 'desktop/desktop-frames-new/',
+          candidateFolders: ['desktop/desktop-frames-new/'],
           prefix: 'frame-',
           ext: '.jpg',
           digits: 4,
-          totalFrames: 264,
-          defaultWidth: 3840,
-          defaultHeight: 2160
+          sourceTotalFrames: 271,
+          skipFrames: [
+            13, 18, 23, 28, 33, 38, 43, 48, 53, 58, 63, 68, 73, 78, 83, 88, 93, 98,
+            103, 108, 113, 118, 123, 128, 133, 138, 143, 148, 153, 158, 163, 168, 173,
+            178, 183, 188, 193, 198, 203, 208, 213, 218, 223, 228, 233, 238, 243, 248,
+            253, 258, 263, 268
+          ],
+          totalFrames: 219,
+          defaultWidth: 1916,
+          defaultHeight: 1080
         };
 
-        // Mobile Configuration (1080x1920, 201 frames)
+        // Mobile Configuration (1080x1920, 271 source frames; skips 27 exact duplicate pulldown frames -> 244 unique)
         this.mobileConfig = {
           name: 'mobile',
-          folder: 'public/images/mobile/',
-          candidateFolders: ['public/images/mobile/', 'mobile view/images/', 'mobile%20view/images/'],
+          folder: 'public/mobile-frames-v2/',
+          candidateFolders: ['public/mobile-frames-v2/'],
           prefix: 'frame-',
           ext: '.jpg',
           digits: 4,
-          totalFrames: 201,
+          sourceTotalFrames: 271,
+          skipFrames: [
+            13, 18, 23, 28, 33, 38, 43, 48, 53, 58,
+            188, 193, 198, 203, 208, 213, 218, 223, 228, 233, 238, 243, 248, 253, 258, 263, 268
+          ],
+          totalFrames: 244,
           defaultWidth: 1080,
           defaultHeight: 1920
         };
+
+        this.buildFrameNumbers(this.desktopConfig);
+        this.buildFrameNumbers(this.mobileConfig);
 
         this.hasMobileFrames = true;
         this.isMobile = this.checkIsMobile();
@@ -445,8 +460,21 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
+      buildFrameNumbers(config) {
+        const skipSet = new Set(config.skipFrames || []);
+        const nums = [];
+        for (let i = 1; i <= config.sourceTotalFrames; i++) {
+          if (!skipSet.has(i)) nums.push(i);
+        }
+        config.frameNumbers = nums;
+        config.totalFrames = nums.length;
+      }
+
       getFrameUrl(index) {
-        const frameNumber = String(index + 1).padStart(this.activeConfig.digits, '0');
+        const rawFrameNum = this.activeConfig.frameNumbers
+          ? this.activeConfig.frameNumbers[index]
+          : index + 1;
+        const frameNumber = String(rawFrameNum).padStart(this.activeConfig.digits, '0');
         return `${this.activeConfig.folder}${this.activeConfig.prefix}${frameNumber}${this.activeConfig.ext}`;
       }
 
@@ -465,11 +493,11 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       setupCanvasDimensions() {
-        // Support full native resolution up to 3.0 DPR on 4K/Retina displays
+        // Support crisp native resolution on 4K/Retina desktop (up to 3.0 DPR) and modern phones (up to 2.5 DPR)
         const isDesktop = !this.checkIsMobile();
-        const dpr = isDesktop 
-          ? Math.min(window.devicePixelRatio || 1, 3.0) 
-          : Math.min(window.devicePixelRatio || 1, 2.0);
+        const dpr = isDesktop
+          ? Math.min(window.devicePixelRatio || 1, 3.0)
+          : Math.min(window.devicePixelRatio || 1, 2.5);
 
         const width = Math.max(window.innerWidth || 0, document.documentElement.clientWidth || 0);
         const height = Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0);
@@ -763,10 +791,10 @@ document.addEventListener('DOMContentLoaded', () => {
           const absDiff = Math.abs(diff);
 
           if (absDiff > 0.00002) {
-            // Silky, razor-sharp responsive interpolation for crystal-clear playback on high-refresh desktop
-            const baseFactor = this.isMobile ? 0.28 : 0.38;
-            const velocityBoost = Math.min(0.48, absDiff * (this.isMobile ? 1.1 : 1.45));
-            const lerpRate = Math.min(1.0, (baseFactor + velocityBoost) * dt);
+            // Frame-rate independent exponential damping for silky, zero-snap scrubbing across 60Hz/120Hz/144Hz
+            const baseStiffness = this.isMobile ? 0.14 : 0.18;
+            const adaptive = baseStiffness + Math.min(0.18, absDiff * 0.65);
+            const lerpRate = 1 - Math.pow(1 - adaptive, dt);
 
             this.smoothProgress += diff * lerpRate;
           } else {
