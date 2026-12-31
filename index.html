@@ -58,33 +58,45 @@
   </header>
 
   <!-- ==========================================
-       0. HERO SCROLL-DRIVEN FRAME ANIMATION
-       (271 Frames from desktop/desktop-frames-new/ & public/mobile-frames-v2/)
+       0. HERO BACKGROUND VIDEO
+       (Original MP4: desktop/TOP SINGLE SHOT CUT .mp4)
        ========================================== -->
-  <section class="hero-scroll-track" id="hero-scroll-track">
-    <div class="hero-scroll-sticky">
-      <canvas id="hero-scroll-canvas" class="hero-scroll-canvas"></canvas>
+  <section class="hero-video-section" id="hero-video-section">
+    <video
+      class="hero-bg-video"
+      id="hero-bg-video"
+      autoplay
+      loop
+      muted
+      playsinline
+      webkit-playsinline
+      preload="auto"
+      disablepictureinpicture
+      controlslist="nodownload noplaybackrate nofullscreen noremoteplayback"
+      aria-hidden="true"
+    >
+      <source src="desktop/TOP%20SINGLE%20SHOT%20CUT%20.mp4" type="video/mp4">
+    </video>
 
-      <!-- Centered Sandid Logo Reveal after Scroll Animation Ends (Exact as Top-Left Menu) -->
-      <div class="end-scroll-overlay" id="end-scroll-overlay">
-        <div class="end-scroll-center-content">
-          <div class="end-scroll-logo-wrapper">
-            <img src="images/sandid-logo-white.png" alt="Sandid Contracting" class="end-scroll-logo-img">
-          </div>
-          <div class="end-scroll-diamond-divider">
-            <span></span>
-          </div>
-          <p class="end-scroll-description">
-            Crafting iconic spaces and architectural excellence across Dubai with uncompromising precision, premium construction, and bespoke interior fit-out solutions.
-          </p>
+    <!-- Centered Sandid Logo Overlay (Exact as Top-Left Menu) -->
+    <div class="end-scroll-overlay is-visible" id="end-scroll-overlay">
+      <div class="end-scroll-center-content">
+        <div class="end-scroll-logo-wrapper">
+          <img src="images/sandid-logo-white.png" alt="Sandid Contracting" class="end-scroll-logo-img">
         </div>
+        <div class="end-scroll-diamond-divider">
+          <span></span>
+        </div>
+        <p class="end-scroll-description">
+          Crafting iconic spaces and architectural excellence across Dubai with uncompromising precision, premium construction, and bespoke interior fit-out solutions.
+        </p>
       </div>
+    </div>
 
-      <!-- Scroll cue -->
-      <div class="scroll-cue" id="scroll-cue">
-        <span class="scroll-text">SCROLL TO EXPLORE</span>
-        <div class="scroll-line"></div>
-      </div>
+    <!-- Scroll cue -->
+    <div class="scroll-cue" id="scroll-cue">
+      <span class="scroll-text">SCROLL TO EXPLORE</span>
+      <div class="scroll-line"></div>
     </div>
   </section>
 

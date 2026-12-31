@@ -3628,16 +3628,16 @@ body.home-page-body {
 @media (max-width: 992px) {
   .end-scroll-overlay {
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: center;
     padding: clamp(1.5rem, 3vh, 2.5rem) clamp(1.25rem, 4vw, 2rem);
     height: 100vh;
     height: 100dvh;
     overflow: hidden;
-    pointer-events: auto !important;
+    pointer-events: none;
   }
 
   .end-scroll-overlay.is-visible {
-    pointer-events: auto !important;
+    pointer-events: none;
   }
 
   .end-scroll-overlay.is-visible .right-nav-item,
@@ -3893,8 +3893,9 @@ body.home-page-body {
     display: block;
   }
 
-  .hero-scroll-track {
-    height: 260vh;
+  .hero-video-section {
+    height: 100vh;
+    height: 100dvh;
   }
 
   /* Service Blocks List */
@@ -4054,18 +4055,15 @@ body.home-page-body {
     padding-top: 1.25rem;
   }
 
-  /* End-of-Scroll Overlay (index.html) - Full-Page Rich Typography Perfectly Fitted on Mobile */
+  /* Hero Brand Overlay (index.html) - Centered Over Looping Video on Mobile */
   .end-scroll-overlay {
     padding: clamp(1.2rem, 3.5vh, 2rem) clamp(1rem, 4vw, 1.6rem);
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: center;
     height: 100vh;
     height: 100dvh;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    touch-action: pan-y;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(200, 169, 126, 0.35) transparent;
+    overflow: hidden;
+    pointer-events: none;
   }
 
   .end-scroll-overlay::-webkit-scrollbar {
@@ -4224,19 +4222,10 @@ body.home-page-body {
 }
 
 /* ==========================================
-   Hero Scroll-Driven Frame Animation Track
+   Hero Background Video Section
    ========================================== */
-.hero-scroll-track {
+.hero-video-section {
   position: relative;
-  width: 100%;
-  height: 320vh;
-  background-color: #0b0b0b;
-}
-
-.hero-scroll-sticky {
-  position: sticky;
-  top: 0;
-  left: 0;
   width: 100%;
   height: 100vh;
   height: 100dvh;
@@ -4246,24 +4235,33 @@ body.home-page-body {
   justify-content: center;
   background-color: #0b0b0b;
   z-index: 2;
-  contain: paint layout;
 }
 
-.hero-scroll-canvas {
+.hero-bg-video {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
+  object-fit: cover;
+  object-position: center center;
   display: block;
   z-index: 1;
-  image-rendering: auto;
+  pointer-events: none;
   filter: brightness(1.12) contrast(1.08) saturate(1.08);
   transform: translate3d(0, 0, 0);
   -webkit-transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  will-change: transform;
+}
+
+.hero-bg-video::-webkit-media-controls,
+.hero-bg-video::-webkit-media-controls-panel,
+.hero-bg-video::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  -webkit-appearance: none;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
 
 .scroll-cue {
@@ -4345,7 +4343,7 @@ body.home-page-body {
   transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
     transform 0.8s cubic-bezier(0.16, 1, 0.3, 1),
     visibility 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-  background: radial-gradient(circle at center, rgba(11, 11, 11, 0.5) 0%, rgba(11, 11, 11, 0.82) 100%);
+  background: radial-gradient(circle at center, rgba(11, 11, 11, 0.25) 0%, rgba(11, 11, 11, 0.52) 100%);
   padding: 2rem;
   box-sizing: border-box;
 }
@@ -4354,7 +4352,7 @@ body.home-page-body {
   opacity: 1;
   visibility: visible;
   transform: translateY(0);
-  pointer-events: auto;
+  pointer-events: none;
 }
 
 .end-scroll-center-content {
